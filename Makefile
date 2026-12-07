@@ -5,7 +5,13 @@ CPPFLAGS = -Iinclude
 logger.o: src/logger.c include/logger.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/logger.c -o logger.o
 
-clean:
-	rm -f logger.o
+test_logger: tests/test_logger.c logger.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_logger.c logger.o -o test_logger 
 
-.PHONY: clean
+test: test_logger
+	./test_logger
+
+clean:
+	rm -f logger.o test_logger
+
+.PHONY: clean test
