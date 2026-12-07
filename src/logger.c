@@ -12,3 +12,9 @@ int logger_init(const char* log_path) {
     return 0;
 }
 
+void logger_close(void) {
+    if (log_file != NULL) {
+        fclose(log_file);
+        log_file = NULL;
+    }
+}
