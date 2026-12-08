@@ -30,7 +30,7 @@ int logger_init(const char* log_path) {
     return 0;
 }
 
-int logger_log(LogLevel level, const char* message) {
+/* int logger_log(LogLevel level, const char* message) {
     if (log_file == NULL) {
         // to do
         return -1;
@@ -49,6 +49,23 @@ int logger_log(LogLevel level, const char* message) {
     if (fflush(log_file) == EOF) return -1;
 
     return 0;    
+} */
+
+int logger_log_impl(LogLevel level, const char* message, const char* file, int line) {
+    if (log_file == NULL) return -1;
+
+    if (message == NULL) return -1;
+
+    if (file == NULL || line <= 0) return -1;
+
+    const char* level_str = level_to_string(level);
+    if (level_str == NULL) return -1;
+
+    if (fprintf(log_file, "[%s] %s:%d | %s\n", level_str, file, line, message) < 0) return -1;
+
+    if (fflush(log_file) == EOF) return -1;
+
+    return 0;
 }
 
 void logger_close(void) {
