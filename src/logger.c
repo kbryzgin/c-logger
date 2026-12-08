@@ -3,7 +3,7 @@
 
 static FILE* log_file = NULL;
 
-static const char* level_to_string(LogLeve level) {
+static const char* level_to_string(LogLevel level) {
     switch (level) {
         case LOG_DEBUG:
             return "DEBUG";
@@ -28,6 +28,27 @@ int logger_init(const char* log_path) {
     if (log_file == NULL) return -1;
     
     return 0;
+}
+
+int logger_log(LogLevel level, const char* message) {
+    if (log_file == NULL) {
+        // to do
+        return -1;
+    }
+    
+    if (message == NULL) {
+        // to do
+        return -1;
+    }
+
+    const char* level_str = level_to_string(level);
+    if (level_str == NULL) return -1;
+
+    if (fprintf(log_file, "[%s] %s\n", level_str, message) < 0) return -1;
+    
+    if (fflush(log_file) == EOF) return -1;
+
+    return 0;    
 }
 
 void logger_close(void) {
