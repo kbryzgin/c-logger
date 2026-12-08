@@ -11,6 +11,9 @@ test_logger: tests/test_logger.c logger.o
 test: test_logger
 	./test_logger
 
+demo: examples/main.c logger.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) examples/main.c logger.o -o demo
+
 clean:
 	rm -f logger.o test_logger
 
