@@ -1,7 +1,33 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
+#include <execinfo.h>
 #include "logger.h"
 
+
+#define MAX_STACK_FRAMES 32
+
 static FILE* log_file = NULL;
+
+static int logger_backtrace() {
+    void* frames[MAX_STACK_FRAMES];
+    
+    int count = backtrace(frames, MAX_STACK_FRAMES);
+
+    if (count <= 0) return -1;
+
+    if (fprintf(log_file, "Stack trace: \n") < 0) return -1;
+
+    if (fflush(log_file) == EOF) return -1;
+
+    int fd = fileno(log_file);
+
+    if (fd == -1) return -1;
+
+    backtrace_symbols_fd(frames, count, fd);
+
+    return 0;
+}
 
 static const char* level_to_string(LogLevel level) {
     switch (level) {
@@ -64,6 +90,10 @@ int logger_log_impl(LogLevel level, const char* message, const char* file, int l
     if (fprintf(log_file, "[%s] %s:%d | %s\n", level_str, file, line, message) < 0) return -1;
 
     if (fflush(log_file) == EOF) return -1;
+
+    if (level == LOG_ERROR) {
+        if (logger_backtrace() != 0) return -1;
+    }
 
     return 0;
 }
