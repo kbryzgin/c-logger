@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 #include <execinfo.h>
+#include <stdarg.h>
+
 #include "logger.h"
 
 
@@ -56,15 +58,23 @@ int logger_init(const char* log_path) {
     return 0;
 }
 
-int logger_log_impl(LogLevel level, const char* message, const char* file, int line) {
+int logger_log_impl(LogLevel level, const char* file,
+                    int line, const char* format, ...) {
     if (log_file == NULL) return -1;
-    if (message == NULL) return -1;
+    if (format == NULL) return -1;
     if (file == NULL || line <= 0) return -1;
 
     const char* level_str = level_to_string(level);
     if (level_str == NULL) return -1;
+    if (fprintf(log_file, "[%s] %s:%d | ", level_str, file, line) < 0) return -1;
+    
+    va_list args;
+    va_start(args, format);
+    int result = vfprintf(log_file, format, args);
+    va_end(args);
 
-    if (fprintf(log_file, "[%s] %s:%d | %s\n", level_str, file, line, message) < 0) return -1;
+    if (result < 0) return -1;
+    if (fputc('\n', log_file) == EOF) return -1;
     if (fflush(log_file) == EOF) return -1;
     if (level == LOG_ERROR) {
         if (logger_backtrace() != 0) return -1;
