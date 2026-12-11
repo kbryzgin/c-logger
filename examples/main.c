@@ -10,9 +10,9 @@ int main(void) {
     }
 
     logger_log(LOG_DEBUG, "Test application started");
-    logger_log(LOG_INFO, "File opened");
-    logger_log(LOG_WARNING, "Empty file");
-    logger_log(LOG_ERROR, "Module error");
+    logger_log(LOG_INFO, "File opened: %s", "data.txt");
+    logger_log(LOG_WARNING, "Records: %d, mean: %.2f", 373, 2.5);
+    logger_log(LOG_ERROR, "Module error: %d", 100);
     
     logger_close();
 
